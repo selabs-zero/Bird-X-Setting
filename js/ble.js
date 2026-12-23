@@ -19,6 +19,13 @@
     return e;
   }
 
+  /* error text for the log: some browsers reject with an empty message */
+  function errText(e) {
+    if (!e) return '알 수 없는 오류';
+    var t = (e.name || 'Error') + (e.message ? ': ' + e.message : '');
+    return t;
+  }
+
   function sleep(ms) { return new Promise(function (r) { setTimeout(r, ms); }); }
 
   function withTimeout(promise, ms, msg) {
@@ -67,9 +74,18 @@
   /* Shows the browser's device chooser. Must be called from a user gesture (button click). */
   BirdxBle.prototype.choose = function () {
     var self = this;
-    return navigator.bluetooth.requestDevice({
+    var opts = {
       filters: [{ namePrefix: P.NAME_PREFIX }, { services: [P.UUID_SERVICE] }],
       optionalServices: [P.UUID_SERVICE, P.DIS_SERVICE],
+    };
+    var req;
+    try { req = navigator.bluetooth.requestDevice(opts); } catch (e) { req = Promise.reject(e); }
+    return req.catch(function (e) {
+      /* chooser cancelled / nothing found / permission: report as is */
+      if (!e || e.name === 'NotFoundError' || e.name === 'SecurityError' || e.name === 'NotAllowedError') throw e;
+      /* the browser rejected the filter options (seen on some iOS Web BLE browsers): show every device */
+      self.log('장치 검색 조건 오류(' + errText(e) + ') - 전체 장치 목록으로 다시 시도');
+      return navigator.bluetooth.requestDevice({ acceptAllDevices: true, optionalServices: opts.optionalServices });
     }).then(function (dev) {
       if (self.device && self.device !== dev) self.device.removeEventListener('gattserverdisconnected', self._onDisc);
       self.device = dev;
@@ -292,5 +308,6 @@
     }
   };
 
+  BirdxBle.errText = errText;
   root.BirdxBle = BirdxBle;
 })(this);

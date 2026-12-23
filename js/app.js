@@ -1,7 +1,7 @@
 /* Bird_X 설정 - UI controller (ES2017, no framework) */
 (function () {
   'use strict';
-  var APP_VERSION = '0.1.0';
+  var APP_VERSION = '0.1.1';
   var FOTA_WINDOW_S = 600;
   var P = window.BXP;
 
@@ -130,8 +130,8 @@
       busy = false;
       refreshConn();
       if (e && e.name === 'NotFoundError') { log('장치 선택 취소'); return; }   /* chooser cancelled */
-      log('연결 실패: ' + (e && e.message));
-      toast((e && e.message) || '연결 실패');
+      log('연결 실패: ' + window.BirdxBle.errText(e));
+      toast((e && e.message) || ('연결 실패 (' + ((e && e.name) || '알 수 없는 오류') + ') - 아래 [기록 보기]를 확인하세요'));
     });
   }
 

@@ -1,6 +1,6 @@
 /* Offline cache: the phone has no internet while it is joined to the board's Wi-Fi.
    Bump CACHE whenever any file below changes so phones pick up the new version. */
-var CACHE = 'birdx-setting-v0.1.0';
+var CACHE = 'birdx-setting-v0.1.1';
 var ASSETS = [
   './',
   'index.html',

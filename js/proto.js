@@ -25,10 +25,12 @@
   P.UUID_STATUS = UUID(0x0002);
   P.UUID_CMD = UUID(0x0003);
   P.UUID_RESULT = UUID(0x0004);
-  P.DIS_SERVICE = 0x180a;
-  P.DIS_MODEL = 0x2a24;
-  P.DIS_FW = 0x2a26;
-  P.DIS_HW = 0x2a27;
+  /* 16-bit SIG UUIDs written out in full: some iOS Web BLE browsers (Bluefy) reject numeric aliases */
+  var SIG = function (n) { return '0000' + n.toString(16) + '-0000-1000-8000-00805f9b34fb'; };
+  P.DIS_SERVICE = SIG(0x180a);
+  P.DIS_MODEL = SIG(0x2a24);
+  P.DIS_FW = SIG(0x2a26);
+  P.DIS_HW = SIG(0x2a27);
   P.NAME_PREFIX = 'BirdX-';
   P.OTA_SSID_PREFIX = 'BirdX-OTA-';
   P.OTA_URL = 'http://192.168.4.1/';
