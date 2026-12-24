@@ -3,173 +3,282 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#1f5fa8">
+<meta name="theme-color" content="#000000">
 <meta name="description" content="Bird_X 컨트롤러 BLE 설정 및 펌웨어 업데이트 안내">
 <title>Bird_X 설정</title>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="icons/icon-192.png">
+<link rel="preload" href="fonts/Pretendard-Regular.subset.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
-<header class="top">
-  <div class="title">Bird_X 설정</div>
-  <div id="conn-badge" class="badge off">연결 안 됨</div>
+<!-- icons (simple strokes, currentColor) -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <symbol id="i-ok" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.5" fill="none" stroke="currentColor" stroke-width="2.4"/><path d="M7.5 12.5l3 3 6-6.5" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-warn" viewBox="0 0 24 24"><path d="M12 3L2.5 20h19z" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round"/><path d="M12 9.5v5" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/><circle cx="12" cy="17.4" r="1.4" fill="currentColor"/></symbol>
+    <symbol id="i-danger" viewBox="0 0 24 24"><path d="M8 2.5h8l5.5 5.5v8L16 21.5H8L2.5 16V8z" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round"/><path d="M9 9l6 6M15 9l-6 6" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></symbol>
+    <symbol id="i-off" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-dasharray="3 2.6"/><path d="M8 12h8" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></symbol>
+    <symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.5" fill="none" stroke="currentColor" stroke-width="2.4"/><path d="M12 11v6" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/><circle cx="12" cy="7.4" r="1.4" fill="currentColor"/></symbol>
+    <symbol id="i-bt" viewBox="0 0 24 24"><path d="M7 7l10 10-5 4.5V2.5L17 7 7 17" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-bell" viewBox="0 0 24 24"><path d="M6 17V11a6 6 0 0 1 12 0v6l1.5 2h-15z" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round"/><path d="M10 21.5h4" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></symbol>
+    <symbol id="i-home" viewBox="0 0 24 24"><rect x="3" y="3" width="7.5" height="9" fill="none" stroke="currentColor" stroke-width="2.4"/><rect x="13.5" y="3" width="7.5" height="5.5" fill="none" stroke="currentColor" stroke-width="2.4"/><rect x="3" y="15" width="7.5" height="6" fill="none" stroke="currentColor" stroke-width="2.4"/><rect x="13.5" y="11.5" width="7.5" height="9.5" fill="none" stroke="currentColor" stroke-width="2.4"/></symbol>
+    <symbol id="i-sliders" viewBox="0 0 24 24"><path d="M3 6h18M3 12h18M3 18h18" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/><circle cx="8" cy="6" r="2.4" fill="#FFFFFF" stroke="currentColor" stroke-width="2.4"/><circle cx="16" cy="12" r="2.4" fill="#FFFFFF" stroke="currentColor" stroke-width="2.4"/><circle cx="10" cy="18" r="2.4" fill="#FFFFFF" stroke="currentColor" stroke-width="2.4"/></symbol>
+    <symbol id="i-update" viewBox="0 0 24 24"><path d="M12 15V3M7 8l5-5 5 5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/><path d="M4 14v6h16v-6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round"/></symbol>
+    <symbol id="i-list" viewBox="0 0 24 24"><path d="M9 6h12M9 12h12M9 18h12" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/><circle cx="4.5" cy="6" r="1.6" fill="currentColor"/><circle cx="4.5" cy="12" r="1.6" fill="currentColor"/><circle cx="4.5" cy="18" r="1.6" fill="currentColor"/></symbol>
+    <symbol id="i-right" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-left" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  </defs>
+</svg>
+
+<header class="topbar">
+  <div class="app-name">Bird_X<span class="wide-only"> 설정</span></div>
+  <div class="top-right">
+    <span id="top-conn" class="chip st-off"><svg class="ico"><use href="#i-bt"/></svg><span id="top-conn-text">미연결</span></span>
+    <button id="top-alarm" class="chip chip-alarm" type="button" aria-label="미확인 알람"><svg class="ico"><use href="#i-bell"/></svg><span id="top-alarm-n" class="num">0</span></button>
+    <time id="top-clock" class="clock num">--:--</time>
+  </div>
 </header>
 
-<main>
-  <!-- browser support warning -->
-  <section id="unsupported" class="card warn" hidden>
-    <h2>이 브라우저에서는 사용할 수 없습니다</h2>
-    <p id="unsupported-msg"></p>
-  </section>
-
-  <!-- connection -->
-  <section id="card-conn" class="card">
-    <div id="dev-info" class="dev-info" hidden>
-      <div class="dev-name" id="dev-name">-</div>
-      <div class="dev-sub">펌웨어 <b id="dev-fw">-</b> · 하드웨어 <span id="dev-hw">-</span></div>
-    </div>
-    <p id="conn-help" class="help">보드 전원을 켜고 휴대폰을 가까이(1&nbsp;m&nbsp;이내) 두세요.<br>
-      [장치 연결]을 누르고 목록에서 <b>BirdX-</b>로 시작하는 장치를 고르세요.</p>
-    <div class="row">
-      <button id="btn-connect" class="btn primary big">장치 연결</button>
-      <button id="btn-reconnect" class="btn big" hidden>다시 연결</button>
-      <button id="btn-disconnect" class="btn big" hidden>연결 끊기</button>
-    </div>
-  </section>
-
-  <!-- tabs -->
-  <nav id="tabs" class="tabs" hidden>
-    <button class="tab active" data-tab="settings">설정</button>
-    <button class="tab" data-tab="status">상태</button>
-    <button class="tab" data-tab="update">업데이트</button>
+<div class="layout">
+  <nav class="menu" id="menu" aria-label="메뉴">
+    <button class="menu-item active" data-view="dashboard" aria-label="대시보드"><svg class="ico"><use href="#i-home"/></svg><span class="menu-label">대시보드</span></button>
+    <button class="menu-item" data-view="settings" aria-label="설정"><svg class="ico"><use href="#i-sliders"/></svg><span class="menu-label">설정</span></button>
+    <button class="menu-item" data-view="update" aria-label="업데이트"><svg class="ico"><use href="#i-update"/></svg><span class="menu-label">업데이트</span></button>
+    <button class="menu-item" data-view="log" aria-label="기록"><svg class="ico"><use href="#i-list"/></svg><span class="menu-label">기록</span></button>
   </nav>
 
-  <!-- settings -->
-  <section id="tab-settings" class="card tab-page" hidden>
-    <h2>사용자 설정</h2>
+  <main id="main">
+    <!-- browser support (error) -->
+    <section id="unsupported" class="card state-box st-danger" hidden>
+      <h2><svg class="ico"><use href="#i-danger"/></svg>이 브라우저에서는 사용할 수 없습니다</h2>
+      <p id="unsupported-msg"></p>
+    </section>
 
-    <div class="field" data-key="run_s">
-      <div class="field-head"><span class="label">동작 시간</span><span class="value" id="v-run_s">-</span></div>
-      <p class="hint">새를 쫓는 동작(레이저·LED·소리)을 한 번에 몇 초 동안 할지</p>
-      <div class="stepper">
-        <button class="btn step" data-key="run_s" data-dir="-1">−</button>
-        <input type="range" id="r-run_s" min="10" max="3600" step="10">
-        <button class="btn step" data-key="run_s" data-dir="1">+</button>
-      </div>
+    <!-- ============================== dashboard -->
+    <div id="view-dashboard" class="view">
+      <section class="card" id="dev-card">
+        <h2 class="card-title">장치 현황</h2>
+
+        <!-- empty -->
+        <div id="dev-empty" class="state-box st-off">
+          <p class="state-line"><svg class="ico"><use href="#i-off"/></svg><b>연결된 장치가 없습니다</b></p>
+          <p class="sub">보드 전원을 켜고 휴대폰을 1&nbsp;m&nbsp;이내에 두세요. [장치 연결]을 누르고 <b>BirdX-</b>로 시작하는 장치를 고르세요.</p>
+        </div>
+
+        <!-- loading -->
+        <div id="dev-loading" class="state-box st-info" hidden>
+          <p class="state-line"><svg class="ico"><use href="#i-info"/></svg><b id="dev-loading-text">연결하는 중입니다…</b></p>
+          <p class="sub">처음 연결하면 휴대폰에 PIN 입력 창이 나타납니다.</p>
+        </div>
+
+        <!-- error -->
+        <div id="dev-error" class="state-box st-danger" hidden>
+          <p class="state-line"><svg class="ico"><use href="#i-danger"/></svg><b>연결하지 못했습니다</b></p>
+          <p class="sub" id="dev-error-msg">-</p>
+        </div>
+
+        <!-- device (online / offline) -->
+        <button id="dev-open" class="dev-open" type="button" hidden aria-label="장치 상세 보기">
+          <span class="dev-head">
+            <span class="dev-name" id="dev-name">-</span>
+            <span class="dev-go">상세<svg class="ico"><use href="#i-right"/></svg></span>
+          </span>
+          <span id="dev-state" class="status st-off"><svg class="ico"><use id="dev-state-ico" href="#i-off"/></svg><span id="dev-state-text">-</span></span>
+          <span class="dev-rows" id="dev-rows">
+            <span class="dev-row"><span class="k">남은 시간</span><span class="v num" id="dev-remain">-</span></span>
+            <span class="dev-row"><span class="k">배터리</span><span class="v num" id="dev-bat">-</span></span>
+            <span class="dev-row"><span class="k">펌웨어</span><span class="v num" id="dev-fw">-</span></span>
+          </span>
+          <span class="rx" id="dev-rx" hidden></span>
+        </button>
+
+        <div class="row">
+          <button id="btn-connect" class="btn primary">장치 연결</button>
+          <button id="btn-reconnect" class="btn" hidden>다시 연결</button>
+          <button id="btn-disconnect" class="btn" hidden>연결 끊기</button>
+        </div>
+      </section>
+
+      <section class="card">
+        <h2 class="card-title">최근 미확인 알람</h2>
+        <ul id="alarm-recent" class="alarm-list"></ul>
+        <div id="alarm-recent-empty" class="state-box st-ok">
+          <p class="state-line"><svg class="ico"><use href="#i-ok"/></svg><b>미확인 알람이 없습니다</b></p>
+        </div>
+        <button id="btn-alarm-all" class="btn link" type="button">전체 기록 보기<svg class="ico"><use href="#i-right"/></svg></button>
+      </section>
     </div>
 
-    <div class="field" data-key="idle_s">
-      <div class="field-head"><span class="label">대기 시간</span><span class="value" id="v-idle_s">-</span></div>
-      <p class="hint">동작 후 다음 동작까지 최대 몇 초 기다릴지 (그 전에 새가 감지되면 바로 동작)</p>
-      <div class="stepper">
-        <button class="btn step" data-key="idle_s" data-dir="-1">−</button>
-        <input type="range" id="r-idle_s" min="10" max="7200" step="10">
-        <button class="btn step" data-key="idle_s" data-dir="1">+</button>
-      </div>
+    <!-- ============================== device detail -->
+    <div id="view-detail" class="view" hidden>
+      <button id="btn-back" class="btn link back" type="button"><svg class="ico"><use href="#i-left"/></svg>대시보드</button>
+      <section class="card">
+        <h2 class="card-title">장치 상세</h2>
+        <p class="rx" id="det-rx" hidden></p>
+        <table class="kv" id="det-table">
+          <tr><th>이름</th><td id="det-name">-</td></tr>
+          <tr><th>펌웨어 / 하드웨어</th><td class="num" id="det-ver">-</td></tr>
+          <tr><th>시스템</th><td id="det-mode">-</td></tr>
+          <tr><th>동작 상태</th><td id="det-ctrl">-</td></tr>
+          <tr><th>남은 시간</th><td class="num" id="det-remain">-</td></tr>
+          <tr><th>배터리</th><td class="num" id="det-bat">-</td></tr>
+          <tr><th>현재 볼륨</th><td class="num" id="det-vol">-</td></tr>
+          <tr><th>새 감지 센서</th><td id="det-pir">-</td></tr>
+          <tr><th>소리 모듈</th><td id="det-dfp">-</td></tr>
+          <tr><th>SD카드</th><td id="det-sd">-</td></tr>
+          <tr><th>Wi-Fi 업데이트</th><td id="det-fota">-</td></tr>
+          <tr><th>칩 온도 (참고)</th><td class="num" id="det-chip">-</td></tr>
+        </table>
+      </section>
     </div>
 
-    <div class="field" data-key="vol_src">
-      <div class="field-head"><span class="label">볼륨 조절 방식</span></div>
-      <div class="seg">
-        <button class="seg-btn" data-src="0">보드 노브</button>
-        <button class="seg-btn" data-src="1">이 앱</button>
-      </div>
+    <!-- ============================== settings -->
+    <div id="view-settings" class="view" hidden>
+      <section class="card">
+        <h2 class="card-title">사용자 설정</h2>
+        <div id="set-empty" class="state-box st-off">
+          <p class="state-line"><svg class="ico"><use href="#i-off"/></svg><b>장치를 연결하면 설정을 바꿀 수 있습니다</b></p>
+          <button class="btn primary go-dash" type="button">대시보드로 가기</button>
+        </div>
+        <div id="set-loading" class="state-box st-info" hidden>
+          <p class="state-line"><svg class="ico"><use href="#i-info"/></svg><b>설정을 불러오는 중입니다…</b></p>
+        </div>
+        <div id="set-error" class="state-box st-danger" hidden>
+          <p class="state-line"><svg class="ico"><use href="#i-danger"/></svg><b>설정을 읽지 못했습니다</b></p>
+          <p class="sub" id="set-error-msg">-</p>
+          <button id="btn-read-retry" class="btn" type="button">다시 읽기</button>
+        </div>
+        <p class="rx" id="set-rx" hidden></p>
+
+        <div id="set-form" hidden>
+          <div class="field" data-key="run_s">
+            <div class="field-head"><span class="label">동작 시간</span><span class="tag-changed">변경됨</span><span class="value num" id="v-run_s">-</span></div>
+            <p class="hint">새를 쫓는 동작(레이저·LED·소리)을 한 번에 몇 초 동안 할지</p>
+            <div class="stepper">
+              <button class="btn step" data-key="run_s" data-dir="-1" aria-label="동작 시간 줄이기">−</button>
+              <input type="range" id="r-run_s" min="10" max="3600" step="10" aria-label="동작 시간">
+              <button class="btn step" data-key="run_s" data-dir="1" aria-label="동작 시간 늘리기">+</button>
+            </div>
+          </div>
+
+          <div class="field" data-key="idle_s">
+            <div class="field-head"><span class="label">대기 시간</span><span class="tag-changed">변경됨</span><span class="value num" id="v-idle_s">-</span></div>
+            <p class="hint">동작 후 다음 동작까지 최대 몇 초 기다릴지 (그 전에 새가 감지되면 바로 동작)</p>
+            <div class="stepper">
+              <button class="btn step" data-key="idle_s" data-dir="-1" aria-label="대기 시간 줄이기">−</button>
+              <input type="range" id="r-idle_s" min="10" max="7200" step="10" aria-label="대기 시간">
+              <button class="btn step" data-key="idle_s" data-dir="1" aria-label="대기 시간 늘리기">+</button>
+            </div>
+          </div>
+
+          <div class="field" data-key="vol_src">
+            <div class="field-head"><span class="label">볼륨 조절 방식</span><span class="tag-changed">변경됨</span></div>
+            <div class="seg">
+              <button class="seg-btn" data-src="0">보드 노브</button>
+              <button class="seg-btn" data-src="1">이 앱</button>
+            </div>
+          </div>
+
+          <div class="field" data-key="vol_ble" id="field-vol_ble">
+            <div class="field-head"><span class="label">앱 볼륨</span><span class="tag-changed">변경됨</span><span class="value num" id="v-vol_ble">-</span></div>
+            <p class="hint" id="vol-hint">0 (무음) ~ 30 (최대)</p>
+            <div class="stepper">
+              <button class="btn step" data-key="vol_ble" data-dir="-1" aria-label="앱 볼륨 줄이기">−</button>
+              <input type="range" id="r-vol_ble" min="0" max="30" step="1" aria-label="앱 볼륨">
+              <button class="btn step" data-key="vol_ble" data-dir="1" aria-label="앱 볼륨 늘리기">+</button>
+            </div>
+          </div>
+
+          <div class="row">
+            <button id="btn-read" class="btn">다시 읽기</button>
+            <button id="btn-save" class="btn primary">저장</button>
+          </div>
+          <p id="save-msg" class="msg"></p>
+        </div>
+      </section>
     </div>
 
-    <div class="field" data-key="vol_ble" id="field-vol_ble">
-      <div class="field-head"><span class="label">앱 볼륨</span><span class="value" id="v-vol_ble">-</span></div>
-      <p class="hint" id="vol-hint">0 (무음) ~ 30 (최대)</p>
-      <div class="stepper">
-        <button class="btn step" data-key="vol_ble" data-dir="-1">−</button>
-        <input type="range" id="r-vol_ble" min="0" max="30" step="1">
-        <button class="btn step" data-key="vol_ble" data-dir="1">+</button>
-      </div>
+    <!-- ============================== update -->
+    <div id="view-update" class="view" hidden>
+      <section class="card">
+        <h2 class="card-title">펌웨어 업데이트</h2>
+        <div id="up-empty" class="state-box st-off">
+          <p class="state-line"><svg class="ico"><use href="#i-off"/></svg><b>장치를 연결하면 업데이트를 시작할 수 있습니다</b></p>
+          <button class="btn primary go-dash" type="button">대시보드로 가기</button>
+        </div>
+
+        <div id="up-body" hidden>
+          <p class="sub">현재 펌웨어: <b class="num" id="up-fw">-</b></p>
+
+          <div id="up-idle">
+            <p class="sub">준비물: 휴대폰에 새 펌웨어 파일(<b>.bin</b>)을 미리 받아 두세요. 업데이트 중에는 보드 전원을 끄지 마세요.</p>
+            <button id="btn-fota-open" class="btn primary wide">업데이트 시작</button>
+          </div>
+
+          <div id="up-active" hidden>
+            <p class="status st-warn"><svg class="ico"><use href="#i-warn"/></svg><span><span id="up-state">-</span> · 남은 시간 <b class="num" id="up-remain">-</b></span></p>
+            <ol class="steps">
+              <li>
+                <b>휴대폰 Wi-Fi 설정</b>을 열고 아래 Wi-Fi에 연결하세요.
+                <div class="ssid-box"><span id="up-ssid" class="num">-</span>
+                  <button id="btn-copy-ssid" class="btn small">이름 복사</button></div>
+                <div class="note">비밀번호: <b>보드 라벨(또는 비밀번호 카드)의 Wi-Fi 비밀번호</b></div>
+                <div class="note">"인터넷 연결 없음" 알림이 나오면 <b>연결 유지</b>를 고르세요.</div>
+              </li>
+              <li>
+                Wi-Fi에 연결되면 아래 버튼을 눌러 업로드 페이지를 여세요.
+                <a id="lnk-upload" class="btn primary wide" href="http://192.168.4.1/" target="_blank" rel="noopener">업로드 페이지 열기</a>
+              </li>
+              <li>업로드 페이지에서 <b>.bin 파일 선택 → Upload</b>를 누르세요. 완료되면 보드가 다시 시작됩니다.</li>
+              <li>대시보드에서 <b>[다시 연결]</b>을 누르면 바뀐 펌웨어 버전을 확인할 수 있습니다.</li>
+            </ol>
+            <button id="btn-fota-close" class="btn wide">업데이트 취소 (Wi-Fi 닫기)</button>
+          </div>
+        </div>
+
+        <div id="up-done" class="state-box st-ok" hidden>
+          <p class="state-line"><svg class="ico"><use id="up-done-ico" href="#i-ok"/></svg><b>업데이트 확인</b></p>
+          <p class="sub" id="up-done-msg"></p>
+        </div>
+        <p id="fota-msg" class="msg"></p>
+      </section>
     </div>
 
-    <div class="row actions">
-      <button id="btn-read" class="btn big">다시 읽기</button>
-      <button id="btn-save" class="btn primary big">저장</button>
-    </div>
-    <p id="save-msg" class="msg"></p>
-  </section>
-
-  <!-- status -->
-  <section id="tab-status" class="card tab-page" hidden>
-    <h2>장치 상태</h2>
-    <div class="state-big" id="st-state">-</div>
-    <div class="state-sub" id="st-remain">-</div>
-    <table class="kv">
-      <tr><td>시스템</td><td id="st-mode">-</td></tr>
-      <tr><td>배터리</td><td id="st-bat">-</td></tr>
-      <tr><td>현재 볼륨</td><td id="st-vol">-</td></tr>
-      <tr><td>새 감지 센서</td><td id="st-pir">-</td></tr>
-      <tr><td>소리 모듈</td><td id="st-dfp">-</td></tr>
-      <tr><td>Wi-Fi 업데이트</td><td id="st-fota">-</td></tr>
-    </table>
-    <p class="help small">상태는 장치에서 자동으로 갱신됩니다.</p>
-  </section>
-
-  <!-- update -->
-  <section id="tab-update" class="card tab-page" hidden>
-    <h2>펌웨어 업데이트</h2>
-    <p class="help">현재 펌웨어: <b id="up-fw">-</b></p>
-
-    <div id="up-idle">
-      <p class="help">준비물: 휴대폰에 새 펌웨어 파일(<b>.bin</b>)을 미리 받아 두세요.<br>
-        업데이트 중에는 보드 전원을 끄지 마세요.</p>
-      <button id="btn-fota-open" class="btn primary big wide">업데이트 시작</button>
+    <!-- ============================== log -->
+    <div id="view-log" class="view" hidden>
+      <section class="card">
+        <div class="card-head">
+          <h2 class="card-title">알람 기록</h2>
+          <button id="btn-ack-all" class="btn small" type="button">모두 확인</button>
+        </div>
+        <ul id="alarm-all" class="alarm-list"></ul>
+        <div id="alarm-all-empty" class="state-box st-ok">
+          <p class="state-line"><svg class="ico"><use href="#i-ok"/></svg><b>알람 기록이 없습니다</b></p>
+        </div>
+      </section>
+      <section class="card">
+        <h2 class="card-title">통신 기록</h2>
+        <pre id="log" class="log"></pre>
+      </section>
     </div>
 
-    <div id="up-active" hidden>
-      <div class="timer">남은 시간 <b id="up-remain">-</b> · <span id="up-state">-</span></div>
-      <ol class="steps">
-        <li>
-          <b>휴대폰 Wi-Fi 설정</b>을 열고 아래 Wi-Fi에 연결하세요.
-          <div class="ssid-box"><span id="up-ssid">-</span>
-            <button id="btn-copy-ssid" class="btn small">이름 복사</button></div>
-          <div class="note">비밀번호: <b>보드 라벨의 Wi-Fi 비밀번호</b></div>
-          <div class="note">"인터넷 연결 없음" 알림이 나오면 <b>연결 유지</b>를 고르세요.
-            모바일 데이터는 꺼 두는 것이 좋습니다.</div>
-        </li>
-        <li>
-          Wi-Fi에 연결되면 아래 버튼을 눌러 업로드 페이지를 여세요.
-          <a id="lnk-upload" class="btn primary big wide" href="http://192.168.4.1/" target="_blank" rel="noopener">업로드 페이지 열기</a>
-        </li>
-        <li>업로드 페이지에서 <b>.bin 파일 선택 → Upload</b>를 누르세요. 완료되면 보드가 다시 시작됩니다.</li>
-        <li>이 화면으로 돌아와 <b>[다시 연결]</b>을 누르면 바뀐 펌웨어 버전을 확인할 수 있습니다.</li>
-      </ol>
-      <button id="btn-fota-close" class="btn big wide">업데이트 취소 (Wi-Fi 닫기)</button>
-    </div>
-
-    <div id="up-done" class="card ok" hidden>
-      <b>업데이트 확인</b>
-      <p id="up-done-msg"></p>
-    </div>
-    <p id="fota-msg" class="msg"></p>
-  </section>
-
-  <details class="card log">
-    <summary>기록 보기</summary>
-    <pre id="log"></pre>
-  </details>
-
-  <footer class="foot">Bird_X 설정 <span id="app-ver"></span></footer>
-</main>
+    <footer class="foot">Bird_X 설정 <span id="app-ver" class="num"></span></footer>
+  </main>
+</div>
 
 <!-- PIN guide -->
 <div id="pin-modal" class="modal" hidden>
-  <div class="modal-box">
-    <h2>PIN 입력</h2>
-    <p>휴대폰 화면에 <b>블루투스 페어링 요청</b> 창이 나타나면<br>
-      <b>보드 라벨의 6자리 PIN</b>을 입력하세요.</p>
-    <p class="help small">처음 한 번만 입력하면 됩니다. 창이 보이지 않으면 알림창을 내려 확인하세요.</p>
-    <button id="btn-pin-ok" class="btn big wide">확인</button>
+  <div class="modal-box" role="dialog" aria-labelledby="pin-title">
+    <h2 id="pin-title"><svg class="ico"><use href="#i-info"/></svg>PIN 입력</h2>
+    <p>휴대폰 화면에 <b>블루투스 페어링 요청</b> 창이 나타나면 <b>보드 라벨의 6자리 PIN</b>을 입력하세요.</p>
+    <p class="sub">처음 한 번만 입력하면 됩니다. 창이 보이지 않으면 알림창을 내려 확인하세요.</p>
+    <button id="btn-pin-ok" class="btn wide">확인</button>
   </div>
 </div>
 
-<div id="toast" class="toast" hidden></div>
+<div id="toast" class="toast" role="status" hidden></div>
 
 <script src="js/proto.js"></script>
 <script src="js/ble.js"></script>
