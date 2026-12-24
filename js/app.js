@@ -1,7 +1,7 @@
 /* Bird_X 설정 - UI controller (ES2017, no framework) - "현장 고대비" layout */
 (function () {
   'use strict';
-  var APP_VERSION = '0.2.0';
+  var APP_VERSION = '0.2.1';
   var FOTA_WINDOW_S = 600;
   var STALE_MS = 5000;           /* status notifications come every second; older than this = stale */
   var P = window.BXP;
@@ -165,6 +165,7 @@
     qsa('.menu-item').forEach(function (m) {
       var on = m.getAttribute('data-view') === menuKey;
       m.classList.toggle('active', on);
+      m.setAttribute('aria-pressed', on ? 'true' : 'false');
       if (on) m.setAttribute('aria-current', 'page'); else m.removeAttribute('aria-current');
     });
     window.scrollTo(0, 0);
@@ -360,12 +361,24 @@
     return String(v);
   }
 
+  var SRC_TEXT = { 0: '보드 노브', 1: '이 앱' };
+  function fmtDev(d, v) {
+    if (d.key === 'vol_src') return SRC_TEXT[v] || String(v);
+    if (d.key === 'vol_ble') return String(v);
+    return fmt(d, v);
+  }
+
   function renderSettings(readOnly) {
     if (!devVals) return;
+    var nDirty = 0;
     P.PARAMS.forEach(function (d) {
       var v = edit[d.id];
       var field = document.querySelector('.field[data-key="' + d.key + '"]');
-      field.classList.toggle('changed', v !== devVals[d.id]);
+      var changed = v !== devVals[d.id];
+      if (changed) nDirty++;
+      field.classList.toggle('changed', changed);
+      $('w-' + d.key).textContent = changed ? '장치 값 ' + fmtDev(d, devVals[d.id]) : '';
+      show($('w-' + d.key), changed);
       if (d.key === 'vol_src') {
         qsa('.seg-btn').forEach(function (b) {
           var act = Number(b.getAttribute('data-src')) === v;
@@ -386,8 +399,9 @@
     });
     $('vol-hint').textContent = knob ? '지금은 보드의 볼륨 노브로 조절합니다. "이 앱"을 고르면 여기서 조절할 수 있습니다.'
       : '0 (무음) ~ 30 (최대)';
-    var dirty = P.PARAMS.some(function (d) { return edit[d.id] !== devVals[d.id]; });
-    $('btn-save').disabled = readOnly || !dirty;
+    $('dirty-msg').textContent = nDirty ? '저장하지 않은 변경 ' + nDirty + '건' : '';
+    show($('dirty-msg'), nDirty > 0);
+    $('btn-save').disabled = readOnly || !nDirty;
     $('btn-read').disabled = readOnly;
   }
 
@@ -555,6 +569,7 @@
 
   /* ---------------------------------------------------------------- start */
   $('app-ver').textContent = 'v' + APP_VERSION;
+  qsa('.cr-year').forEach(function (el) { el.textContent = String(new Date().getFullYear()); });
   problem = browserProblem();
   if (problem) {
     $('unsupported-msg').innerHTML = problem;

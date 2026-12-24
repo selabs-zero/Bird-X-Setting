@@ -37,7 +37,8 @@
 
 | 파일 | 역할 |
 |---|---|
-| `index.html`, `css/style.css` | 화면 ("현장 고대비" 지침: 토큰 색, 버튼 60px, 1024px 이상 왼쪽 메뉴, 640px 이하 가로 메뉴) |
+| `index.html`, `css/style.css` | 화면 (시안 A "모던 라이트": 밝은 배경·선 중심, 버튼 48px·주요 버튼 56px, 1024px 이상 왼쪽 메뉴, 640px 이하 가로 탭) |
+| `img/selabs_logo.png` | 왼쪽 아래 회사 로고 (흐리게 표시) |
 | `fonts/` | Pretendard 공식 서브셋 woff2 (Regular/Bold)와 라이선스 `OFL.txt` (SIL Open Font License 1.1) |
 | `js/proto.js` | BLE 통신 규약 (`tools/birdx_tool/birdx/protocol.py`와 같은 규약, 입출력 없음) |
 | `js/ble.js` | Web Bluetooth 연결, GATT 작업 직렬화, PIN 입력 대기 재시도 |

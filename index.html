@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#000000">
+<meta name="theme-color" content="#FFFFFF">
 <meta name="description" content="Bird_X 컨트롤러 BLE 설정 및 펌웨어 업데이트 안내">
 <title>Bird_X 설정</title>
 <link rel="manifest" href="manifest.webmanifest">
@@ -35,7 +35,7 @@
 <header class="topbar">
   <div class="app-name">Bird_X<span class="wide-only"> 설정</span></div>
   <div class="top-right">
-    <span id="top-conn" class="chip st-off"><svg class="ico"><use href="#i-bt"/></svg><span id="top-conn-text">미연결</span></span>
+    <span id="top-conn" class="chip st-off"><span class="dot" aria-hidden="true"></span><span id="top-conn-text">미연결</span></span>
     <button id="top-alarm" class="chip chip-alarm" type="button" aria-label="미확인 알람"><svg class="ico"><use href="#i-bell"/></svg><span id="top-alarm-n" class="num">0</span></button>
     <time id="top-clock" class="clock num">--:--</time>
   </div>
@@ -43,10 +43,11 @@
 
 <div class="layout">
   <nav class="menu" id="menu" aria-label="메뉴">
-    <button class="menu-item active" data-view="dashboard" aria-label="대시보드"><svg class="ico"><use href="#i-home"/></svg><span class="menu-label">대시보드</span></button>
-    <button class="menu-item" data-view="settings" aria-label="설정"><svg class="ico"><use href="#i-sliders"/></svg><span class="menu-label">설정</span></button>
-    <button class="menu-item" data-view="update" aria-label="업데이트"><svg class="ico"><use href="#i-update"/></svg><span class="menu-label">업데이트</span></button>
-    <button class="menu-item" data-view="log" aria-label="기록"><svg class="ico"><use href="#i-list"/></svg><span class="menu-label">기록</span></button>
+    <button class="menu-item active" data-view="dashboard" aria-label="대시보드" aria-pressed="true"><svg class="ico"><use href="#i-home"/></svg><span class="menu-label">대시보드</span></button>
+    <button class="menu-item" data-view="settings" aria-label="설정" aria-pressed="false"><svg class="ico"><use href="#i-sliders"/></svg><span class="menu-label">설정</span></button>
+    <button class="menu-item" data-view="update" aria-label="업데이트" aria-pressed="false"><svg class="ico"><use href="#i-update"/></svg><span class="menu-label">업데이트</span></button>
+    <button class="menu-item" data-view="log" aria-label="기록" aria-pressed="false"><svg class="ico"><use href="#i-list"/></svg><span class="menu-label">기록</span></button>
+    <div class="brand"><img src="img/selabs_logo.png" alt="SELABS"><span>© <span class="cr-year">2026</span> SELABS<br>All rights reserved.</span></div>
   </nav>
 
   <main id="main">
@@ -154,7 +155,7 @@
 
         <div id="set-form" hidden>
           <div class="field" data-key="run_s">
-            <div class="field-head"><span class="label">동작 시간</span><span class="tag-changed">변경됨</span><span class="value num" id="v-run_s">-</span></div>
+            <div class="field-head"><span class="label">동작 시간</span><span class="val-wrap"><span class="value num" id="v-run_s">-</span><span class="was num" id="w-run_s" hidden></span></span></div>
             <p class="hint">새를 쫓는 동작(레이저·LED·소리)을 한 번에 몇 초 동안 할지</p>
             <div class="stepper">
               <button class="btn step" data-key="run_s" data-dir="-1" aria-label="동작 시간 줄이기">−</button>
@@ -164,7 +165,7 @@
           </div>
 
           <div class="field" data-key="idle_s">
-            <div class="field-head"><span class="label">대기 시간</span><span class="tag-changed">변경됨</span><span class="value num" id="v-idle_s">-</span></div>
+            <div class="field-head"><span class="label">대기 시간</span><span class="val-wrap"><span class="value num" id="v-idle_s">-</span><span class="was num" id="w-idle_s" hidden></span></span></div>
             <p class="hint">동작 후 다음 동작까지 최대 몇 초 기다릴지 (그 전에 새가 감지되면 바로 동작)</p>
             <div class="stepper">
               <button class="btn step" data-key="idle_s" data-dir="-1" aria-label="대기 시간 줄이기">−</button>
@@ -174,15 +175,15 @@
           </div>
 
           <div class="field" data-key="vol_src">
-            <div class="field-head"><span class="label">볼륨 조절 방식</span><span class="tag-changed">변경됨</span></div>
+            <div class="field-head"><span class="label">볼륨 조절 방식</span><span class="val-wrap"><span class="was" id="w-vol_src" hidden></span></span></div>
             <div class="seg">
-              <button class="seg-btn" data-src="0">보드 노브</button>
-              <button class="seg-btn" data-src="1">이 앱</button>
+              <button class="seg-btn" data-src="0" aria-pressed="false">보드 노브</button>
+              <button class="seg-btn" data-src="1" aria-pressed="false">이 앱</button>
             </div>
           </div>
 
           <div class="field" data-key="vol_ble" id="field-vol_ble">
-            <div class="field-head"><span class="label">앱 볼륨</span><span class="tag-changed">변경됨</span><span class="value num" id="v-vol_ble">-</span></div>
+            <div class="field-head"><span class="label">앱 볼륨</span><span class="val-wrap"><span class="value num" id="v-vol_ble">-</span><span class="was num" id="w-vol_ble" hidden></span></span></div>
             <p class="hint" id="vol-hint">0 (무음) ~ 30 (최대)</p>
             <div class="stepper">
               <button class="btn step" data-key="vol_ble" data-dir="-1" aria-label="앱 볼륨 줄이기">−</button>
@@ -191,6 +192,7 @@
             </div>
           </div>
 
+          <p id="dirty-msg" class="dirty" role="status" hidden></p>
           <div class="row">
             <button id="btn-read" class="btn">다시 읽기</button>
             <button id="btn-save" class="btn primary">저장</button>
@@ -264,7 +266,7 @@
       </section>
     </div>
 
-    <footer class="foot">Bird_X 설정 <span id="app-ver" class="num"></span></footer>
+    <footer class="foot"><div class="brand"><img src="img/selabs_logo.png" alt="SELABS"><span>© <span class="cr-year">2026</span> SELABS<br>All rights reserved.</span></div><span class="ver">Bird_X 설정 <span id="app-ver" class="num"></span></span></footer>
   </main>
 </div>
 

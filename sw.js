@@ -1,6 +1,6 @@
 /* Offline cache: the phone has no internet while it is joined to the board's Wi-Fi.
    Bump CACHE whenever any file below changes so phones pick up the new version. */
-var CACHE = 'birdx-setting-v0.2.0';
+var CACHE = 'birdx-setting-v0.2.1';
 var ASSETS = [
   './',
   'index.html',
@@ -14,6 +14,7 @@ var ASSETS = [
   'icons/icon-512.png',
   'fonts/Pretendard-Regular.subset.woff2',
   'fonts/Pretendard-Bold.subset.woff2',
+  'img/selabs_logo.png',
 ];
 
 self.addEventListener('install', function (ev) {
